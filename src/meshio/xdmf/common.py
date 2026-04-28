@@ -115,61 +115,9 @@ def translate_mixed_cells(data):
 
     # https://xdmf.org/index.php/XDMF_Model_and_Format#Arbitrary
     # https://gitlab.kitware.com/xdmf/xdmf/blob/master/XdmfTopologyType.hpp#L394
-    xdmf_idx_to_num_nodes = {
-        1: 1,  # vertex
-        2: 2,  # line
-        4: 3,  # triangle
-        5: 4,  # quad
-        6: 4,  # tet
-        7: 5,  # pyramid
-        8: 6,  # wedge
-        9: 8,  # hex
-        11: 6,  # triangle6
-    }
-
-    # collect types and offsets
-    types = []
-    offsets = []
-    r = 0
-    while r < len(data):
-        xdmf_type = data[r]
-        types.append(xdmf_type)
-        offsets.append(r)
-        if xdmf_type == 2:  # line
-            if data[r + 1] != 2:  # polyline
-                raise ReadError("XDMF reader: Only supports 2-point lines for now")
-            r += 1
-        r += 1
-        r += xdmf_idx_to_num_nodes[xdmf_type]
-
-    types = np.array(types)
-    offsets = np.array(offsets)
-
-    b = np.concatenate([[0], np.where(types[:-1] != types[1:])[0] + 1, [len(types)]])
-    cells = []
-    for start, end in zip(b[:-1], b[1:]):
-        meshio_type = xdmf_idx_to_meshio_type[types[start]]
-        n = xdmf_idx_to_num_nodes[types[start]]
-        point_offsets = offsets[start:end] + (2 if types[start] == 2 else 1)
-        indices = np.array([np.arange(n) + o for o in point_offsets])
-        cells.append(CellBlock(meshio_type, data[indices]))
-
-    return cells
+    pass
 
 
 def attribute_type(data):
     # <https://xdmf.org/index.php/XDMF_Model_and_Format#Attribute>
-    if len(data.shape) == 1 or (len(data.shape) == 2 and data.shape[1] == 1):
-        return "Scalar"
-    elif len(data.shape) == 2 and data.shape[1] in [2, 3]:
-        return "Vector"
-    elif (len(data.shape) == 2 and data.shape[1] == 9) or (
-        len(data.shape) == 3 and data.shape[1] == 3 and data.shape[2] == 3
-    ):
-        return "Tensor"
-    elif len(data.shape) == 2 and data.shape[1] == 6:
-        return "Tensor6"
-
-    if len(data.shape) != 3:
-        raise ReadError()
-    return "Matrix"
+    pass

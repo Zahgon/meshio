@@ -232,190 +232,52 @@ class Mesh:
         return "\n".join(lines)
 
     def copy(self):
-        return copy.deepcopy(self)
+        pass
 
     def write(self, path_or_buf, file_format: str | None = None, **kwargs):
         # avoid circular import
-        from ._helpers import write
-
-        write(path_or_buf, self, file_format, **kwargs)
+        pass
 
     def get_cells_type(self, cell_type: str):
-        if not any(c.type == cell_type for c in self.cells):
-            return np.empty((0, num_nodes_per_cell[cell_type]), dtype=int)
-        return np.concatenate([c.data for c in self.cells if c.type == cell_type])
+        pass
 
     def get_cell_data(self, name: str, cell_type: str):
-        return np.concatenate(
-            [d for c, d in zip(self.cells, self.cell_data[name]) if c.type == cell_type]
-        )
+        pass
 
     @property
     def cells_dict(self):
-        cells_dict = {}
-        for cell_block in self.cells:
-            if cell_block.type not in cells_dict:
-                cells_dict[cell_block.type] = []
-            cells_dict[cell_block.type].append(cell_block.data)
-        # concatenate
-        for key, value in cells_dict.items():
-            cells_dict[key] = np.concatenate(value)
-        return cells_dict
+        pass
 
     @property
     def cell_data_dict(self):
-        cell_data_dict = {}
-        for key, value_list in self.cell_data.items():
-            cell_data_dict[key] = {}
-            for value, cell_block in zip(value_list, self.cells):
-                if cell_block.type not in cell_data_dict[key]:
-                    cell_data_dict[key][cell_block.type] = []
-                cell_data_dict[key][cell_block.type].append(value)
-
-            for cell_type, val in cell_data_dict[key].items():
-                cell_data_dict[key][cell_type] = np.concatenate(val)
-        return cell_data_dict
+        pass
 
     @property
     def cell_sets_dict(self):
-        sets_dict = {}
-        for key, member_list in self.cell_sets.items():
-            sets_dict[key] = {}
-            offsets = {}
-            for members, cells in zip(member_list, self.cells):
-                if members is None:
-                    continue
-                if cells.type in offsets:
-                    offset = offsets[cells.type]
-                    offsets[cells.type] += cells.data.shape[0]
-                else:
-                    offset = 0
-                    offsets[cells.type] = cells.data.shape[0]
-                if cells.type in sets_dict[key]:
-                    sets_dict[key][cells.type].append(members + offset)
-                else:
-                    sets_dict[key][cells.type] = [members + offset]
-        return {
-            key: {
-                cell_type: np.concatenate(members)
-                for cell_type, members in sets.items()
-                if sum(map(np.size, members))
-            }
-            for key, sets in sets_dict.items()
-        }
+        pass
 
     @classmethod
     def read(cls, path_or_buf, file_format=None):
         # avoid circular import
-        from ._helpers import read
-
-        # 2021-02-21
-        warn("meshio.Mesh.read is deprecated, use meshio.read instead")
-        return read(path_or_buf, file_format)
+        pass
 
     def cell_sets_to_data(self, data_name: str | None = None):
         # If possible, convert cell sets to integer cell data. This is possible if all
         # cells appear exactly in one group.
-        default_value = -1
-        if len(self.cell_sets) > 0:
-            intfun = []
-            for k, c in enumerate(zip(*self.cell_sets.values())):
-                # Go for -1 as the default value. (NaN is not int.)
-                arr = np.full(len(self.cells[k]), default_value, dtype=int)
-                for i, cc in enumerate(c):
-                    if cc is None:
-                        continue
-                    arr[cc] = i
-                intfun.append(arr)
-
-            for item in intfun:
-                num_default = np.sum(item == default_value)
-                if num_default > 0:
-                    warn(
-                        f"{num_default} cells are not part of any cell set. "
-                        f"Using default value {default_value}."
-                    )
-                    break
-
-            if data_name is None:
-                data_name = "-".join(self.cell_sets.keys())
-            self.cell_data[data_name] = intfun
-            self.cell_sets = {}
+        pass
 
     def point_sets_to_data(self, join_char: str = "-") -> None:
         # now for the point sets
         # Go for -1 as the default value. (NaN is not int.)
-        default_value = -1
-        if len(self.point_sets) > 0:
-            intfun = np.full(len(self.points), default_value, dtype=int)
-            for i, cc in enumerate(self.point_sets.values()):
-                intfun[cc] = i
-
-            if np.any(intfun == default_value):
-                warn(
-                    "Not all points are part of a point set. "
-                    f"Using default value {default_value}."
-                )
-
-            data_name = join_char.join(self.point_sets.keys())
-            self.point_data[data_name] = intfun
-            self.point_sets = {}
+        pass
 
     # This used to be int_data_to_sets(), converting _all_ cell and point data.
     # This is not useful in many cases, as one usually only wants one
     # particular data array (e.g., "MaterialIDs") converted to sets.
     def cell_data_to_sets(self, key: str):
         """Convert point_data to cell_sets."""
-        data = self.cell_data[key]
-
-        # handle all int and uint data
-        if not all(v.dtype.kind in ["i", "u"] for v in data):
-            raise RuntimeError(f"cell_data['{key}'] is not int data.")
-
-        tags = np.unique(np.concatenate(data))
-
-        # try and get the names by splitting the key along "-" (this is how
-        # sets_to_int_data() forms the key)
-        names = key.split("-")
-        # remove duplicates and preserve order
-        # <https://stackoverflow.com/a/7961390/353337>:
-        names = list(dict.fromkeys(names))
-        if len(names) != len(tags):
-            # alternative names
-            names = [f"set-{key}-{tag}" for tag in tags]
-
-        # TODO there's probably a better way besides np.where, something from
-        # np.unique or np.sort
-        for name, tag in zip(names, tags):
-            self.cell_sets[name] = [np.where(d == tag)[0] for d in data]
-
-        # remove the cell data
-        del self.cell_data[key]
+        pass
 
     def point_data_to_sets(self, key: str):
         """Convert point_data to point_sets."""
-        data = self.point_data[key]
-
-        # handle all int and uint data
-        if not all(v.dtype.kind in ["i", "u"] for v in data):
-            raise RuntimeError(f"point_data['{key}'] is not int data.")
-
-        tags = np.unique(data)
-
-        # try and get the names by splitting the key along "-" (this is how
-        # sets_to_int_data() forms the key
-        names = key.split("-")
-        # remove duplicates and preserve order
-        # <https://stackoverflow.com/a/7961390/353337>:
-        names = list(dict.fromkeys(names))
-        if len(names) != len(tags):
-            # alternative names
-            names = [f"set-key-{tag}" for tag in tags]
-
-        # TODO there's probably a better way besides np.where, something from
-        # np.unique or np.sort
-        for name, tag in zip(names, tags):
-            self.point_sets[name] = np.where(data == tag)[0]
-
-        # remove the cell data
-        del self.point_data[key]
+        pass

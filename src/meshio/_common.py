@@ -88,82 +88,43 @@ num_nodes_per_cell = {
 
 
 def cell_data_from_raw(cells, cell_data_raw):
-    cs = np.cumsum([len(c) for c in cells])[:-1]
-    return {name: np.split(d, cs) for name, d in cell_data_raw.items()}
+    pass
 
 
 def raw_from_cell_data(cell_data):
-    return {name: np.concatenate(value) for name, value in cell_data.items()}
+    pass
 
 
 def write_xml(filename, root):
-    tree = ET.ElementTree(root)
-    tree.write(filename)
+    pass
 
 
 def _pick_first_int_data(data):
     # pick out material
-    keys = list(data.keys())
-    candidate_keys = []
-    for key in keys:
-        # works for point_data and cell_data
-        if data[key][0].dtype.kind in ["i", "u"]:  # int or uint
-            candidate_keys.append(key)
-
-    if len(candidate_keys) > 0:
-        # pick the first
-        key = candidate_keys[0]
-        idx = keys.index(key)
-        other = keys[:idx] + keys[idx + 1 :]
-    else:
-        key = None
-        other = []
-
-    return key, other
+    pass
 
 
 def info(string, highlight: bool = True) -> None:
-    Console(stderr=True).print(f"[bold]Info:[/bold] {string}", highlight=highlight)
+    pass
 
 
 def warn(string, highlight: bool = True) -> None:
-    Console(stderr=True).print(
-        f"[yellow][bold]Warning:[/bold] {string}[/yellow]", highlight=highlight
-    )
+    pass
 
 
 def error(string, highlight: bool = True) -> None:
-    Console(stderr=True).print(
-        f"[red][bold]Error:[/bold] {string}[/red]", highlight=highlight
-    )
+    pass
 
 
 def is_in_any(string: str, strings: list[str]) -> bool:
     """True if `string` is contained in any of `strings`."""
-    for s in strings:
-        if string in s:
-            return True
-    return False
+    pass
 
 
 def join_strings(strings: list[str]) -> tuple[str, str]:
     """Join strings such that they can be uniquely split again afterwards."""
-    possible_join_chars = ["-", "_", "#", "+", "/"]
-    char = None
-    for c in possible_join_chars:
-        if not is_in_any(c, strings):
-            char = c
-            break
-    assert char is not None
-    return char.join(strings), char
+    pass
 
 
 def replace_space(string: str) -> tuple[str, str]:
-    possible_chars = ["_", "-", "+", "X", "/", "#"]
-    char = None
-    for c in possible_chars:
-        if c not in string:
-            char = c
-            break
-    assert char is not None
-    return string.replace(" ", char), char
+    pass
